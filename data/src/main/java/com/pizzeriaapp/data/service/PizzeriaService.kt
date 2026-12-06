@@ -5,7 +5,7 @@ import com.pizzeriaapp.data.model.Repartidor
 
 class PizzeriaService {
 
-    val inventario = mutableMapOf(
+    private val inventario = mutableMapOf(
         "Masa" to 10,
         "Salsa de Tomate" to 10,
         "Queso Mozzarella" to 10,
@@ -27,6 +27,10 @@ class PizzeriaService {
 
     // Verificación de stock con 'when' y actualización de inventario
     fun verificarYActualizarInventario(producto: Producto, cantidad: Int): Boolean {
+        if (cantidad
+            <= 0
+        ) return false
+
         val faltantes = producto.ingredientes.filter { (inventario[it] ?: 0) < cantidad }
 
         return when {
@@ -40,15 +44,6 @@ class PizzeriaService {
             }
 
             else -> {
-                println("❌ Pedido rechazado: Stock insuficiente.")
-                println("Ingredientes que faltan: ${faltantes.joinToString(", ")}")
-                println(
-                    "Pasos para reabastecer: Generar orden de compra al proveedor para reponer: ${
-                        faltantes.joinToString(
-                            ", "
-                        )
-                    }."
-                )
                 false
             }
         }

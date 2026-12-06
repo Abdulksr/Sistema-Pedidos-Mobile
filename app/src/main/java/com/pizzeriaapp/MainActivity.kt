@@ -4,14 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.pizzeriaapp.ui.PizzeriaScreen
-import com.pizzeriaapp.ui.PizzeriaViewModel
 import com.pizzeriaapp.ui.theme.PizzeriaAppTheme
+import com.pizzeriaapp.ui.viewmodel.MainViewModel
+import com.pizzeriaapp.ui.viewmodel.RegistroViewModel
+import com.pizzeriaapp.ui.viewmodel.ConsultaViewModel
+import com.pizzeriaapp.ui.view.PizzeriaAppScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,9 +17,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PizzeriaAppTheme {
-                val pizzeriaViewModel: PizzeriaViewModel = viewModel()
-                PizzeriaScreen(
-                    viewModel = pizzeriaViewModel,
+                val mainViewModel: MainViewModel = viewModel()
+                val registroViewModel: RegistroViewModel = viewModel()
+                val consultaViewModel: ConsultaViewModel = viewModel()
+                PizzeriaAppScreen(
+                    mainViewModel = mainViewModel,
+                    registroViewModel = registroViewModel,
+                    consultaViewModel = consultaViewModel
                 )
             }
         }

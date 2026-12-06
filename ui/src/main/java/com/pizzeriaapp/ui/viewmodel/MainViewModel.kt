@@ -1,0 +1,76 @@
+package com.pizzeriaapp.ui.viewmodel
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.pizzeriaapp.data.model.Cliente
+import com.pizzeriaapp.data.model.Pedido
+import com.pizzeriaapp.data.repository.PizzeriaRepository
+import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+enum class PantallaApp(val titulo: String) {
+    RESUMEN("Resumen General"),
+    CLIENTES("Gestión de Clientes"),
+    PRODUCTOS("Catálogo de Productos"),
+    PEDIDOS("Registro y Pedidos")
+}
+
+
+class MainViewModel(
+    private val repository: PizzeriaRepository = PizzeriaRepositoryImpl
+) : ViewModel() {
+
+    val clientes: LiveData<List<Cliente>> = repository.clientes
+    val pedidos: LiveData<List<Pedido>> = repository.pedidos
+    val ultimoCliente: LiveData<String> = repository.ultimoCliente
+
+    private val _pantallaActual = MutableLiveData(PantallaApp.RESUMEN)
+    val pantallaActual: LiveData<PantallaApp> = _pantallaActual
+
+    private val _cargando = MutableLiveData(false)
+    val cargando: LiveData<Boolean> = _cargando
+
+    private val _mensajeProgreso = MutableLiveData("")
+    val mensajeProgreso: LiveData<String> = _mensajeProgreso
+
+    init {
+        recargarResumen()
+    }
+
+    fun recargarResumen() {
+        if (_cargando.value == true) return
+        viewModelScope.launch {
+            _cargando.value = true
+            try {
+                _mensajeProgreso.value = "Generando resumen del sistema..."
+                delay(1000)
+            } catch (e: CancellationException) {
+                throw e
+            } finally {
+                _cargando.value = false
+                _mensajeProgreso.value = ""
+            }
+        }
+    }
+
+    fun navegarA(destino: PantallaApp) {
+        if (_pantallaActual.value == destino || _cargando.value == true) return
+        viewModelScope.launch {
+            _cargando.value = true
+            try {
+                _mensajeProgreso.value = "Cargando ${destino.titulo.lowercase()}..."
+                delay(700)
+                _pantallaActual.value = destino
+            } catch (e: CancellationException) {
+                throw e
+            } finally {
+                _cargando.value = false
+                _mensajeProgreso.value = ""
+            }
+        }
+    }
+}

@@ -1,0 +1,139 @@
+package com.pizzeriaapp.ui.view
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.pizzeriaapp.ui.viewmodel.RegistroViewModel
+
+@Composable
+fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
+    val mensajeEstado by registroViewModel.mensajeEstado.observeAsState("")
+    val catalogo = registroViewModel.catalogo
+
+    var nombre by remember { mutableStateOf("") }
+    var direccion by remember { mutableStateOf("") }
+    var telefono by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var cantidadTexto by remember { mutableStateOf("1") }
+    var productoSeleccionado by remember { mutableStateOf(catalogo.first()) }
+    var menuProductosAbierto by remember { mutableStateOf(false) }
+
+    LazyColumn(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+        item {
+            Card(modifier = Modifier.fillParentMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        "➕ Registrar Nuevo Cliente y Pedido",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    OutlinedTextField(
+                        value = nombre,
+                        onValueChange = { nombre = it },
+                        label = { Text("Nombre del cliente") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = direccion,
+                        onValueChange = { direccion = it },
+                        label = { Text("Dirección de entrega") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = telefono,
+                        onValueChange = { telefono = it },
+                        label = { Text("Teléfono (ej. 56912345678)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text("Correo (ej. cliente@correo.com)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    // Selector de producto del catálogo (Feedback S6 del profe Miguel)
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { menuProductosAbierto = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Producto: ${productoSeleccionado.nombre} ($${productoSeleccionado.precio})")
+                        }
+                        DropdownMenu(
+                            expanded = menuProductosAbierto,
+                            onDismissRequest = { menuProductosAbierto = false }
+                        ) {
+                            catalogo.forEach { prod ->
+                                DropdownMenuItem(
+                                    text = { Text("${prod.nombre} — $${prod.precio}") },
+                                    onClick = {
+                                        productoSeleccionado = prod
+                                        menuProductosAbierto = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    OutlinedTextField(
+                        value = cantidadTexto,
+                        onValueChange = { cantidadTexto = it },
+                        label = { Text("Cantidad (1-100)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+
+                    if (mensajeEstado.isNotBlank()) {
+                        Text(
+                            text = mensajeEstado,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (mensajeEstado.startsWith("Error")) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Button(
+                        onClick = {
+                            registroViewModel.registrarClienteYPedido(
+                                nombre = nombre,
+                                direccion = direccion,
+                                telefono = telefono,
+                                email = email,
+                                producto = productoSeleccionado,
+                                cantidad = cantidadTexto.toIntOrNull() ?: 0,
+                                onExito = {
+                                    nombre = ""; direccion = ""; telefono = ""; email =
+                                    ""; cantidadTexto = "1"
+                                }
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                    ) {
+                        Text("Guardar Pedido")
+                    }
+                }
+            }
+        }
+    }
+}

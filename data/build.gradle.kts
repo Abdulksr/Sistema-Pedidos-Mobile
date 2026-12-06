@@ -29,4 +29,5 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     implementation(project(":utils"))
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
 }
