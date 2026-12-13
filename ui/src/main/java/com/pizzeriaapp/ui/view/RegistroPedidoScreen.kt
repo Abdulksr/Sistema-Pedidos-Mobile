@@ -20,12 +20,14 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
     var telefono by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var cantidadTexto by remember { mutableStateOf("1") }
-    var productoSeleccionado by remember { mutableStateOf(catalogo.first()) }
+    var productoSeleccionado by remember { mutableStateOf(catalogo.firstOrNull()) }
     var menuProductosAbierto by remember { mutableStateOf(false) }
 
-    LazyColumn(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp)) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
         item {
             Card(modifier = Modifier.fillParentMaxSize()) {
                 Column(
@@ -61,12 +63,15 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
+                    val emailError =
+                        email.isNotBlank() && !com.pizzeriaapp.utils.Validacion.esEmailValido(email)
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
                         label = { Text("Correo (ej. cliente@correo.com)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        isError = emailError
                     )
 
                     // Selector de producto del catálogo (Feedback S6 del profe Miguel)
@@ -75,7 +80,10 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                             onClick = { menuProductosAbierto = true },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Producto: ${productoSeleccionado.nombre} ($${productoSeleccionado.precio})")
+                            Text(
+                                productoSeleccionado?.let { "Producto: ${it.nombre} ($${it.precio})" }
+                                    ?: "No hay productos disponibles")
+
                         }
                         DropdownMenu(
                             expanded = menuProductosAbierto,
@@ -93,13 +101,20 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                         }
                     }
 
+                    val cantidadError =
+                        cantidadTexto.isNotBlank() && !com.pizzeriaapp.utils.Validacion.esCantidadValida(
+                            cantidadTexto.toIntOrNull() ?: 0
+                        )
+
                     OutlinedTextField(
                         value = cantidadTexto,
                         onValueChange = { cantidadTexto = it },
                         label = { Text("Cantidad (1-100)") },
                         modifier = Modifier.fillMaxWidth(),
-                        singleLine = true
+                        singleLine = true,
+                        isError = cantidadError
                     )
+
 
                     if (mensajeEstado.isNotBlank()) {
                         Text(
@@ -112,19 +127,22 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                     Spacer(modifier = Modifier.weight(1f))
 
                     Button(
+                        enabled = productoSeleccionado != null,
                         onClick = {
-                            registroViewModel.registrarClienteYPedido(
-                                nombre = nombre,
-                                direccion = direccion,
-                                telefono = telefono,
-                                email = email,
-                                producto = productoSeleccionado,
-                                cantidad = cantidadTexto.toIntOrNull() ?: 0,
-                                onExito = {
-                                    nombre = ""; direccion = ""; telefono = ""; email =
-                                    ""; cantidadTexto = "1"
-                                }
-                            )
+                            productoSeleccionado?.let { prod ->
+                                registroViewModel.registrarClienteYPedido(
+                                    nombre = nombre,
+                                    direccion = direccion,
+                                    telefono = telefono,
+                                    email = email,
+                                    producto = prod,
+                                    cantidad = cantidadTexto.toIntOrNull() ?: 0,
+                                    onExito = {
+                                        nombre = ""; direccion = ""; telefono = ""; email =
+                                        ""; cantidadTexto = "1"
+                                    }
+                                )
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()

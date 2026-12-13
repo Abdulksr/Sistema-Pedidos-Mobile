@@ -1,66 +1,48 @@
-# 🍕 PizzeriaApp — Aplicación Móvil Android en Kotlin (MVVM + SOLID + KISS)
+# 🍕 PizzeriaApp — Aplicación Móvil Android Completa (Sumativa 3 — Semana 8)
 
-> **Experiencia 3 — Semana 7 (Actividad Formativa)**  
+> **Evaluación Sumativa 3 — Experiencia 3 (Semana 8)**  
 > **Asignatura:** Desarrollo de Aplicaciones Móviles I (`PMY2201`)  
 > **Institución:** Duoc UC  
-> **Actividad:** *"Utilizando patrones en Aplicaciones Móviles"*  
+> **Actividad:** *"Aplicando Android UI"*  
 > **Autor:** Abdul Saroukhan (`Abdulksr`)  
 
 ---
 
 ## 📋 Descripción del Proyecto
 
-**PizzeriaApp** es una aplicación móvil Android desarrollada en **Kotlin** con **Android Studio** y **Jetpack Compose (Material Design 3)**, reestructurada bajo el patrón arquitectónico **MVVM (Model–View–ViewModel)** y los principios de diseño **SOLID** y **KISS**. Mantiene su arquitectura multimódulo en Gradle (`:app → :ui → :data → :utils`), gestión reactiva con **LiveData**, corrutinas seguras con **Kotlin Coroutines**, animaciones **Fade In/Out (`AnimatedVisibility`)**, menú **`DropdownMenu`** con íconos y notificaciones **`CircularProgressIndicator`**.
+**PizzeriaApp** es una aplicación móvil Android desarrollada en **Kotlin** con **Android Studio** y **Jetpack Compose (Material Design 3)** bajo arquitectura **MVVM + Multimódulo Gradle (`:app → :ui → :data → :utils`)** y principios **SOLID / KISS**. Integra los **4 componentes fundamentales de Android** (`Activity`, `Service`, `ContentProvider` y `BroadcastReceiver`) junto con **Intents explícitos, implícitos e Intent Filter**.
 
 ---
 
-## 🏗️ Arquitectura MVVM + Multimódulo (Gradle Kotlin DSL)
+## 🏗️ Componentes Fundamentales de Android Implementados
 
-```text
-:app  ──▶  :ui (View + ViewModel)  ──▶  :data (Model + Repository)  ──▶  :utils
-```
+### 1. 📱 Múltiples `Activity` e Intents Explícitos
+- **`MainActivity`:** Pantalla principal con logotipo vectorial (`ic_pizza_logo.xml`), resumen reactivo de clientes/pedidos, navegación mediante **Intents explícitos** hacia `PedidosActivity` y `RepartidoresActivity`, solicitud de permiso `POST_NOTIFICATIONS` (Android 13+) y registro en vivo del `BroadcastReceiver`.
+- **`PedidosActivity`:** Gestión completa de pedidos en 2 pestañas: **Listado (`LazyColumn`)** con botones para **Avanzar estado** (*En preparación → En camino → Entregado*), **Cancelar pedido** y **Compartir**; y **Nuevo Pedido** con validaciones en tiempo real y selector defensivo (`firstOrNull()`).
+- **`RepartidoresActivity`:** Seguimiento de repartidores disponibles/en reparto y consulta directa al `PedidosContentProvider` mediante `contentResolver.query(...)`.
 
-```text
-PizzeriaApp/
-├── utils/                                          <- Módulo de Utilidades (com.pizzeriaapp.utils)
-│   └── src/main/java/com/pizzeriaapp/utils/
-│       ├── annotation/Promocionable.kt             <- Anotación personalizada @Promocionable
-│       ├── ReflectionUtil.kt                       <- Inspección dinámica
-│       └── Validacion.kt                           <- Validaciones puras Android (Regex correo, teléfono, rango 1..100)
-├── data/                                           <- Capa MODEL (com.pizzeriaapp.data)
-│   └── src/main/java/com/pizzeriaapp/data/
-│       ├── model/                                  <- Usuario, Cliente, Repartidor, Producto, Pedido, Promociones
-│       ├── repository/
-│       │   ├── PizzeriaRepository.kt               <- Interfaz de repositorio (Principio DIP - SOLID)
-│       │   └── PizzeriaRepositoryImpl.kt           <- Implementación única en memoria con LiveData compartido
-│       └── service/
-│           └── PizzeriaService.kt                  <- Inventario encapsulado (private) y validación cantidad > 0
-├── ui/                                             <- Capas VIEWMODEL y VIEW (com.pizzeriaapp.ui)
-│   └── src/main/java/com/pizzeriaapp/ui/
-│       ├── viewmodel/
-│       │   ├── MainViewModel.kt                    <- Estado de inicio (Resumen), navegación y carga segura
-│       │   ├── RegistroViewModel.kt                <- Lógica de formulario, validaciones y guardado asíncrono
-│       │   └── ConsultaViewModel.kt                <- Consulta de catálogo de productos (con filtro) y clientes
-│       └── view/
-│           ├── PizzeriaAppScreen.kt                <- Contenedor: TopAppBar, DropdownMenu, ProgressIndicator y AnimatedVisibility
-│           ├── ResumenScreen.kt                    <- Vista KISS de Resumen General y Pedidos Registrados
-│           ├── ClientesScreen.kt                   <- Vista KISS de Gestión de Clientes
-│           ├── ProductosScreen.kt                  <- Vista KISS de Catálogo de Productos con buscador
-│           └── RegistroPedidoScreen.kt             <- Vista KISS de Formulario con selector de producto
-└── app/                                            <- Módulo Principal Android (com.pizzeriaapp)
-    └── src/main/java/com/pizzeriaapp/
-        ├── MainActivity.kt                         <- Conecta los 3 ViewModels con PizzeriaAppScreen
-        └── ui/theme/                               <- Tema visual Material Design 3
-```
+### 2. 🔔 `Service` en Segundo Plano (`NotificacionPedidoService`)
+- Se inicia mediante `startService(Intent(...))` cada vez que un pedido cambia a *"En camino"* o *"Entregado"*.
+- Crea el `NotificationChannel` (Android 8+) y envía una notificación nativa (`NotificationCompat.Builder`) ejecutada en corrutina de segundo plano (`Dispatchers.IO`), funcionando incluso si la aplicación pasa a segundo plano.
+
+### 3. 📦 `ContentProvider` con Permisos (`PedidosContentProvider`)
+- Expone los pedidos registrados en `content://com.pizzeriaapp.provider/pedidos` mediante `UriMatcher` y `MatrixCursor` (`_id`, `cliente`, `estado`, `total`, `cantidad_pizzas`).
+- Protegido en `AndroidManifest.xml` con el permiso personalizado `com.pizzeriaapp.permission.READ_PEDIDOS`.
+
+### 4. 📶 `BroadcastReceiver` con `IntentFilter` (`ConexionWifiReceiver`)
+- Escucha eventos de conectividad Wi-Fi (`ConnectivityManager.CONNECTIVITY_ACTION`) y la acción de sincronización `com.pizzeriaapp.ACTION_SYNC_PEDIDOS`.
+- Verifica transporte Wi-Fi (`NetworkCapabilities.TRANSPORT_WIFI`) y notifica al usuario mediante `Toast` y actualización en pantalla.
+
+### 5. 🔗 Intents Implícitos e `IntentFilter` (Deep Link)
+- **Intent Implícito (`Intent.ACTION_SEND`):** Permite compartir el resumen formateado de cualquier pedido por correo, mensajería u otra app externa usando `Intent.createChooser(...)`.
+- **Intent Filter (`ACTION_VIEW`):** Configurado en `PedidosActivity` para abrir la app desde enlaces externos `pizzeriaapp://pedido/confirmar`.
 
 ---
 
-## 💎 Principios SOLID y KISS Aplicados
+## 💎 Arquitectura MVVM, SOLID y KISS
 
-- **Single Responsibility Principle (SRP):** Cada clase cumple una única responsabilidad (`Cliente` y `PizzeriaService` sin lógica de consola; cada pantalla en su propio archivo; cada ViewModel dedicado a su pantalla).
-- **Dependency Inversion Principle (DIP):** `MainViewModel`, `RegistroViewModel` y `ConsultaViewModel` dependen de la interfaz `PizzeriaRepository`, desacoplando los ViewModels de la fuente concreta de datos.
-- **KISS (Keep It Simple, Stupid):** Los Composables en `ui/view/` contienen únicamente código de presentación y delegan toda la lógica y validaciones a los ViewModels.
-- **Corrutinas Seguras:** Control de operaciones concurrentes (`if (_cargando.value == true) return`), manejo explícito de `CancellationException` y limpieza garantizada en bloque `finally`.
+- **DIP estricto con `PizzeriaViewModelFactory`:** `MainViewModel`, `RegistroViewModel` y `ConsultaViewModel` dependen únicamente de la interfaz `PizzeriaRepository`.
+- **Programación Defensiva y Vistas KISS:** `catalogo.firstOrNull()` en `RegistroPedidoScreen`, cálculo de totales delegado a `MainViewModel.calcularTotalPedido()`, y validaciones en tiempo real (`isError`) en `OutlinedTextField`.
 
 ---
 
@@ -70,8 +52,8 @@ PizzeriaApp/
    ```bash
    git clone https://github.com/Abdulksr/Sistema-Pedidos-Mobile.git
    ```
-2. Abrir en **Android Studio** y esperar a que termine **Gradle Sync**.
-3. Ejecutar en un **AVD (API 31+)** o dispositivo físico presionando **Run (▶)**.
+2. Abrir en **Android Studio** y esperar **Gradle Sync**.
+3. Ejecutar sobre un **AVD (API 31+)** o dispositivo físico presionando **Run (▶)** y conceder el permiso de notificaciones al iniciar.
 
 ---
 

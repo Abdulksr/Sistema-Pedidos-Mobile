@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.pizzeriaapp.data.model.Cliente
 import com.pizzeriaapp.data.model.Pedido
 import com.pizzeriaapp.data.repository.PizzeriaRepository
-import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -21,7 +20,7 @@ enum class PantallaApp(val titulo: String) {
 
 
 class MainViewModel(
-    private val repository: PizzeriaRepository = PizzeriaRepositoryImpl
+    private val repository: PizzeriaRepository
 ) : ViewModel() {
 
     val clientes: LiveData<List<Cliente>> = repository.clientes
@@ -73,4 +72,20 @@ class MainViewModel(
             }
         }
     }
+
+    fun calcularTotalPedido(pedido: Pedido): Double = pedido.calcularTotal()
+
+    fun avanzarEstadoPedido(pedido: Pedido): Pedido? {
+        val siguiente = when (pedido.estado) {
+            "En preparación" -> "En camino"
+            "En camino" -> "Entregado"
+            else -> return null
+        }
+        return repository.actualizarEstadoPedido(pedido.idPedido, siguiente)
+    }
+
+    fun cancelarPedido(idPedido: Int) {
+        repository.cancelarPedido(idPedido)
+    }
+
 }

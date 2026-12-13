@@ -64,4 +64,11 @@ class PizzeriaService {
             "totalFinal" to totalFinal
         )
     }
+
+    fun asignarRepartidor(): Repartidor {
+        val elegido = repartidores.find { it.disponible } ?: repartidores.random()
+        elegido.disponible = false
+        return elegido
+    }
+
 }

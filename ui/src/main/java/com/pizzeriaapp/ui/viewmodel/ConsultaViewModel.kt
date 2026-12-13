@@ -5,10 +5,9 @@ import androidx.lifecycle.ViewModel
 import  com.pizzeriaapp.data.model.Cliente
 import com.pizzeriaapp.data.model.Producto
 import com.pizzeriaapp.data.repository.PizzeriaRepository
-import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
 
 class ConsultaViewModel(
-    private val repository: PizzeriaRepository = PizzeriaRepositoryImpl
+    private val repository: PizzeriaRepository
 ) : ViewModel() {
 
     val productos: List<Producto> = repository.obtenerCatalogo()
@@ -21,4 +20,6 @@ class ConsultaViewModel(
             it.nombre.lowercase().contains(q) || it.categoria.lowercase().contains(q)
         }
     }
+
+    val repartidores = repository.obtenerRepartidores()
 }

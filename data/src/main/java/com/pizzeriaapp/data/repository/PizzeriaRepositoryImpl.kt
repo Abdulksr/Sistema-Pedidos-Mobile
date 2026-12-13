@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import com.pizzeriaapp.data.model.Cliente
 import com.pizzeriaapp.data.model.Pedido
 import com.pizzeriaapp.data.model.Producto
+import com.pizzeriaapp.data.model.Repartidor
 import com.pizzeriaapp.data.model.promociones.ComboFamiliar
 import com.pizzeriaapp.data.model.promociones.PizzaPromocional
 import com.pizzeriaapp.data.service.PizzeriaService
@@ -43,7 +44,7 @@ object PizzeriaRepositoryImpl : PizzeriaRepository {
         cliente = clienteInicial,
         productos = listOf(catalogoProductos[0], catalogoProductos[2]),
         estado = "En preparación",
-        repartidor = servicio.obtenerRepartidorDisponible()
+        repartidor = servicio.asignarRepartidor()
     )
 
     private val _clientes = MutableLiveData<List<Cliente>>(listOf(clienteInicial))
@@ -74,7 +75,7 @@ object PizzeriaRepositoryImpl : PizzeriaRepository {
             cliente = cliente,
             productos = List(cantidad) { producto },
             estado = "En preparación",
-            repartidor = servicio.obtenerRepartidorDisponible()
+            repartidor = servicio.asignarRepartidor()
         )
 
         // Evita duplicados usando equals() de Cliente
@@ -84,5 +85,40 @@ object PizzeriaRepositoryImpl : PizzeriaRepository {
         _ultimoCliente.value = cliente.nombre
 
         return Result.success(nuevoPedido)
+    }
+
+    override fun obtenerRepartidores(): List<Repartidor> = servicio.repartidores
+    override fun actualizarEstadoPedido(idPedido: Int, nuevoEstado: String): Pedido? {
+        val listaActual = _pedidos.value.orEmpty()
+        var pedidoActualizado: Pedido? = null
+        val nuevaLista = listaActual.map { pedido ->
+            if (nuevoEstado == "Entregado") {
+                pedido.repartidor?.disponible = true
+            }
+            if (pedido.idPedido == idPedido) {
+                val copia = Pedido(
+                    idPedido = pedido.idPedido,
+                    cliente = pedido.cliente,
+                    productos = pedido.productos,
+                    estado = nuevoEstado,
+                    notas = pedido.notas,
+                    repartidor = pedido.repartidor,
+                )
+                pedidoActualizado = copia
+                copia
+            } else {
+                pedido
+            }
+        }
+        _pedidos.value = nuevaLista
+        return pedidoActualizado
+    }
+
+    override fun cancelarPedido(idPedido: Int): Boolean {
+        val listaActual = _pedidos.value.orEmpty()
+        val nuevaLista = listaActual.filterNot { it.idPedido == idPedido }
+        if (nuevaLista.size == listaActual.size) return false
+        _pedidos.value = nuevaLista
+        return true
     }
 }

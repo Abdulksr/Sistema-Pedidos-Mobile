@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <permission
+        android:name="com.pizzeriaapp.permission.READ_PEDIDOS"
+        android:protectionLevel="normal" />
+    <uses-permission android:name="com.pizzeriaapp.permission.READ_PEDIDOS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +19,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PizzeriaApp">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -19,10 +28,51 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-    </application>
 
+        <activity
+            android:name=".PedidosActivity"
+            android:exported="true"
+            android:label="Gestión de Pedidos"
+            android:theme="@style/Theme.PizzeriaApp">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:scheme="pizzeriaapp"
+                    android:host="pedido"
+                    android:pathPrefix="/confirmar" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".RepartidoresActivity"
+            android:exported="false"
+            android:label="Repartidores"
+            android:theme="@style/Theme.PizzeriaApp" />
+
+        <service
+            android:name=".service.NotificacionPedidoService"
+            android:exported="false" />
+
+        <provider
+            android:name=".provider.PedidosContentProvider"
+            android:authorities="com.pizzeriaapp.provider"
+            android:exported="true"
+            android:readPermission="com.pizzeriaapp.permission.READ_PEDIDOS" />
+
+        <receiver
+            android:name=".receiver.ConexionWifiReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.pizzeriaapp.ACTION_SYNC_PEDIDOS" />
+            </intent-filter>
+        </receiver>
+
+    </application>
 </manifest>

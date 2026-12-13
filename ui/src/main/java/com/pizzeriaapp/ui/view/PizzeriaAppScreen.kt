@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
@@ -30,7 +31,12 @@ fun PizzeriaAppScreen(
     mainViewModel: MainViewModel,
     registroViewModel: RegistroViewModel,
     consultaViewModel: ConsultaViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    logoResId: Int? = null,
+    estadoWifi: String = "",
+    onAbrirPedidosActivity: () -> Unit = {},
+    onAbrirRepartidoresActivity: () -> Unit = {},
+    onProbarBroadcastWifi: () -> Unit = {}
 ) {
     val pantallaActual by mainViewModel.pantallaActual.observeAsState(PantallaApp.RESUMEN)
     val cargandoMain by mainViewModel.cargando.observeAsState(false)
@@ -116,20 +122,31 @@ fun PizzeriaAppScreen(
                                     )
                                 },
                                 onClick = {
-                                    menuExpandido = false; mainViewModel.navegarA(
-                                    PantallaApp.PEDIDOS
-                                )
+                                    menuExpandido = false; onAbrirPedidosActivity()
                                 }
                             )
+                            DropdownMenuItem(
+                                text = { Text("Repartidores") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Face,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    menuExpandido = false; onAbrirRepartidoresActivity()
+                                })
                         }
                     }
                 }
             )
         }
     ) { innerPadding ->
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(innerPadding)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
             AnimatedVisibility(
                 visible = cargando,
                 enter = fadeIn(tween(300)),
@@ -156,7 +173,15 @@ fun PizzeriaAppScreen(
                 exit = fadeOut(tween(350))
             ) {
                 when (pantallaActual) {
-                    PantallaApp.RESUMEN -> ResumenScreen(mainViewModel)
+                    PantallaApp.RESUMEN -> ResumenScreen(
+                        mainViewModel,
+                        logoResId,
+                        estadoWifi,
+                        onAbrirPedidosActivity,
+                        onAbrirRepartidoresActivity,
+                        onProbarBroadcastWifi
+                    )
+
                     PantallaApp.CLIENTES -> ClientesScreen(consultaViewModel)
                     PantallaApp.PRODUCTOS -> ProductosScreen(consultaViewModel)
                     PantallaApp.PEDIDOS -> RegistroPedidoScreen(registroViewModel)

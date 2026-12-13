@@ -7,14 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.pizzeriaapp.data.model.Cliente
 import com.pizzeriaapp.data.model.Producto
 import com.pizzeriaapp.data.repository.PizzeriaRepository
-import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
 import com.pizzeriaapp.utils.Validacion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class RegistroViewModel(
-    private val repository: PizzeriaRepository = PizzeriaRepositoryImpl
+    private val repository: PizzeriaRepository
 ) : ViewModel() {
 
     val catalogo: List<Producto> = repository.obtenerCatalogo()
