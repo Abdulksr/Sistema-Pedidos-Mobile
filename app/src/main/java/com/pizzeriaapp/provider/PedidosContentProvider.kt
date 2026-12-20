@@ -8,6 +8,10 @@ import android.database.MatrixCursor
 import android.net.Uri
 import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
 
+/**
+ * ContentProvider de solo lectura para exponer los pedidos de PizzeriaApp
+ * mediante la URI content://com.pizzeriaapp.provider/pedidos (protegido con permiso READ_PEDIDOS).
+ */
 class PedidosContentProvider : ContentProvider() {
 
     companion object {
@@ -44,6 +48,10 @@ class PedidosContentProvider : ContentProvider() {
                     pedido.productos.size
                 )
             )
+        }
+        // Avisamos al ContentResolver qué URI observar por si los datos cambian
+        context?.let {
+            cursor.setNotificationUri(it.contentResolver, CONTENT_URI)
         }
         return cursor
     }

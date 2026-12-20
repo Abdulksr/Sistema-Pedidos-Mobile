@@ -6,9 +6,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
@@ -36,7 +38,9 @@ fun PizzeriaAppScreen(
     estadoWifi: String = "",
     onAbrirPedidosActivity: () -> Unit = {},
     onAbrirRepartidoresActivity: () -> Unit = {},
-    onProbarBroadcastWifi: () -> Unit = {}
+    onProbarBroadcastWifi: () -> Unit = {},
+    onEnviarPromo: () -> Unit = {},
+    onCerrarSesion: () -> Unit = {}
 ) {
     val pantallaActual by mainViewModel.pantallaActual.observeAsState(PantallaApp.RESUMEN)
     val cargandoMain by mainViewModel.cargando.observeAsState(false)
@@ -136,6 +140,33 @@ fun PizzeriaAppScreen(
                                 onClick = {
                                     menuExpandido = false; onAbrirRepartidoresActivity()
                                 })
+
+                            DropdownMenuItem(
+                                text = { Text("Historial de Eventos") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Default.Info,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    menuExpandido = false; mainViewModel.navegarA(
+                                    PantallaApp.HISTORIAL
+                                )
+                                })
+                            DropdownMenuItem(
+                                text = { Text("Cerrar Sesión") },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ExitToApp,
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    menuExpandido = false
+                                    onCerrarSesion()
+                                }
+                            )
                         }
                     }
                 }
@@ -179,12 +210,14 @@ fun PizzeriaAppScreen(
                         estadoWifi,
                         onAbrirPedidosActivity,
                         onAbrirRepartidoresActivity,
-                        onProbarBroadcastWifi
+                        onProbarBroadcastWifi,
+                        onEnviarPromo
                     )
 
                     PantallaApp.CLIENTES -> ClientesScreen(consultaViewModel)
                     PantallaApp.PRODUCTOS -> ProductosScreen(consultaViewModel)
                     PantallaApp.PEDIDOS -> RegistroPedidoScreen(registroViewModel)
+                    PantallaApp.HISTORIAL -> HistorialScreen(mainViewModel)
                 }
             }
         }

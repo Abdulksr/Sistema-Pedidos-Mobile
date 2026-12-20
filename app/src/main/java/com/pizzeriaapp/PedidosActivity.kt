@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,7 +31,7 @@ import com.pizzeriaapp.ui.viewmodel.RegistroViewModel
 
 class PedidosActivity : ComponentActivity() {
 
-    @OptIn(ExperimentalMaterial3Api::class)
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -91,13 +92,52 @@ class PedidosActivity : ComponentActivity() {
                         }
 
                         if (tabSeleccionada == 0) {
+                            var filtroEstado by remember { mutableStateOf("Todos") }
+                            var ordenarPorTotal by remember { mutableStateOf(false) }
+
+                            val pedidosFiltrados = pedidos
+                                .filter { filtroEstado == "Todos" || it.estado == filtroEstado }
+                                .let { lista ->
+                                    if (ordenarPorTotal) lista.sortedByDescending {
+                                        mainViewModel.calcularTotalPedido(
+                                            it
+                                        )
+                                    }
+                                    else lista.sortedByDescending { it.idPedido }
+                                }
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                listOf("Todos", "En preparación", "En camino", "Entregado").forEach { estado ->
+                                    FilterChip(
+                                        selected = filtroEstado == estado,
+                                        onClick = { filtroEstado = estado },
+                                        label = { Text(estado, color = Color(0xFF1A1A1A)) }
+                                    )
+                                }
+                                AssistChip(
+                                    onClick = { ordenarPorTotal = !ordenarPorTotal },
+                                    label = {
+                                        Text(
+                                            if (ordenarPorTotal) "Orden: Mayor Total" else "Orden: Recientes",
+                                            color = Color(0xFF1A365D),
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                )
+                            }
+
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(pedidos, key = { it.idPedido }) { pedido ->
+                                items(pedidosFiltrados, key = { it.idPedido }) { pedido ->
                                     val total = mainViewModel.calcularTotalPedido(pedido)
                                     val colorEstado = when (pedido.estado) {
                                         "En preparación" -> Color(0xFFFFF8E1) // Ámbar suave
@@ -125,6 +165,7 @@ class PedidosActivity : ComponentActivity() {
                                                     pedido.repartidor?.nombre ?: "Pendiente"
                                                 }"
                                             )
+                                            Text("Tamaño: ${pedido.tamano} | Entrega: ${pedido.preferencias}", style = MaterialTheme.typography.bodySmall)
 
                                             Row(
                                                 horizontalArrangement =

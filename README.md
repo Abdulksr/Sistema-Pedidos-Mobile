@@ -1,59 +1,41 @@
-# 🍕 PizzeriaApp — Aplicación Móvil Android Completa (Sumativa 3 — Semana 8)
+# 🍕 PizzeriaApp — Evaluación Final Transversal (EFT — Semana 9)
 
-> **Evaluación Sumativa 3 — Experiencia 3 (Semana 8)**  
+> **Evaluación Final Transversal (EFT)**  
 > **Asignatura:** Desarrollo de Aplicaciones Móviles I (`PMY2201`)  
 > **Institución:** Duoc UC  
-> **Actividad:** *"Aplicando Android UI"*  
 > **Autor:** Abdul Saroukhan (`Abdulksr`)  
 
 ---
 
 ## 📋 Descripción del Proyecto
 
-**PizzeriaApp** es una aplicación móvil Android desarrollada en **Kotlin** con **Android Studio** y **Jetpack Compose (Material Design 3)** bajo arquitectura **MVVM + Multimódulo Gradle (`:app → :ui → :data → :utils`)** y principios **SOLID / KISS**. Integra los **4 componentes fundamentales de Android** (`Activity`, `Service`, `ContentProvider` y `BroadcastReceiver`) junto con **Intents explícitos, implícitos e Intent Filter**.
+**PizzeriaApp** es una aplicación móvil nativa para Android desarrollada en **Kotlin** con **Android Studio** y **Jetpack Compose (Material Design 3)** bajo arquitectura **MVVM + Multimódulo Gradle (`:app → :ui → :data → :utils`)** y principios **SOLID / KISS**. Digitaliza la operación diaria de una pizzería integrando autenticación con recuperación de contraseña, CRUD completo de clientes y pedidos, filtros avanzados y ordenamiento, historial de eventos en tiempo real, coordinación de repartidores, notificaciones automáticas en segundo plano, ContentProvider, BroadcastReceiver, Intents y animaciones Fade In/Out.
 
 ---
 
-## 🏗️ Componentes Fundamentales de Android Implementados
+## 🚀 Funcionalidades Completas de la EFT
 
-### 1. 📱 Múltiples `Activity` e Intents Explícitos
-- **`MainActivity`:** Pantalla principal con logotipo vectorial (`ic_pizza_logo.xml`), resumen reactivo de clientes/pedidos, navegación mediante **Intents explícitos** hacia `PedidosActivity` y `RepartidoresActivity`, solicitud de permiso `POST_NOTIFICATIONS` (Android 13+) y registro en vivo del `BroadcastReceiver`.
-- **`PedidosActivity`:** Gestión completa de pedidos en 2 pestañas: **Listado (`LazyColumn`)** con botones para **Avanzar estado** (*En preparación → En camino → Entregado*), **Cancelar pedido** y **Compartir**; y **Nuevo Pedido** con validaciones en tiempo real y selector defensivo (`firstOrNull()`).
-- **`RepartidoresActivity`:** Seguimiento de repartidores disponibles/en reparto y consulta directa al `PedidosContentProvider` mediante `contentResolver.query(...)`.
-
-### 2. 🔔 `Service` en Segundo Plano (`NotificacionPedidoService`)
-- Se inicia mediante `startService(Intent(...))` cada vez que un pedido cambia a *"En camino"* o *"Entregado"*.
-- Crea el `NotificationChannel` (Android 8+) y envía una notificación nativa (`NotificationCompat.Builder`) ejecutada en corrutina de segundo plano (`Dispatchers.IO`), funcionando incluso si la aplicación pasa a segundo plano.
-
-### 3. 📦 `ContentProvider` con Permisos (`PedidosContentProvider`)
-- Expone los pedidos registrados en `content://com.pizzeriaapp.provider/pedidos` mediante `UriMatcher` y `MatrixCursor` (`_id`, `cliente`, `estado`, `total`, `cantidad_pizzas`).
-- Protegido en `AndroidManifest.xml` con el permiso personalizado `com.pizzeriaapp.permission.READ_PEDIDOS`.
-
-### 4. 📶 `BroadcastReceiver` con `IntentFilter` (`ConexionWifiReceiver`)
-- Escucha eventos de conectividad Wi-Fi (`ConnectivityManager.CONNECTIVITY_ACTION`) y la acción de sincronización `com.pizzeriaapp.ACTION_SYNC_PEDIDOS`.
-- Verifica transporte Wi-Fi (`NetworkCapabilities.TRANSPORT_WIFI`) y notifica al usuario mediante `Toast` y actualización en pantalla.
-
-### 5. 🔗 Intents Implícitos e `IntentFilter` (Deep Link)
-- **Intent Implícito (`Intent.ACTION_SEND`):** Permite compartir el resumen formateado de cualquier pedido por correo, mensajería u otra app externa usando `Intent.createChooser(...)`.
-- **Intent Filter (`ACTION_VIEW`):** Configurado en `PedidosActivity` para abrir la app desde enlaces externos `pizzeriaapp://pedido/confirmar`.
+1. **🔐 Autenticación y Recuperación de Contraseña (`LoginActivity` + `AuthViewModel` + `AuthRepository`):**
+   - Inicio de sesión con validación de correo y contraseña contra lista en memoria (`admin@pizzeria.cl` / `123456`, `abdul@duocuc.cl` / `123456`).
+   - Manejo claro de intentos fallidos y flujo completo de restablecimiento de contraseña con transición `AnimatedVisibility`.
+   - Opción de **Cerrar Sesión** desde el menú desplegable.
+2. **📝 CRUD Completo + Filtros Avanzados y Ordenamiento:**
+   - **Clientes (`ClientesScreen` + `ConsultaViewModel`):** Crear, Listar, Buscar, Editar (nombre, dirección, teléfono, correo y preferencias) y Eliminar clientes mediante `AlertDialog`, con botones de acción de alto contraste.
+   - **Pedidos (`PedidosActivity` + `RegistroPedidoScreen`):** Crear pedidos seleccionando un **cliente existente** o registrando uno nuevo, con **selector de producto**, **tamaño** (`Mediana`, `Familiar`, `XL`), **cantidad (1–100)** y **preferencia de entrega**; listar en `LazyColumn` con **filtros responsivos (`FlowRow`) por estado** (`Todos`, `En preparación`, `En camino`, `Entregado`), **ordenamiento** (`Recientes` / `Mayor Total`), tarjetas diferenciadas por color de estado, actualización de estado, cancelación y compartir por Intent implícito (`ACTION_SEND`).
+3. **📜 Historial de Actividades / Eventos (`HistorialScreen` + `PizzeriaRepository`):**
+   - Registro automático con hora exacta de cada operación del sistema (creación/actualización/cancelación de pedidos, CRUD de clientes, sincronización Wi-Fi y alertas de promoción).
+4. **🔔 Notificaciones Automáticas (`NotificacionPedidoService`):**
+   - Notificaciones nativas con `NotificationChannel` y bloque seguro `try / finally` al avanzar pedidos a *En camino* / *Entregado* y al enviar **alertas de promociones especiales**.
+5. **📱 Componentes Android + Arquitectura MVVM / SOLID / KISS:**
+   - 4 Activities (`LoginActivity`, `MainActivity`, `PedidosActivity`, `RepartidoresActivity`), `NotificacionPedidoService`, `PedidosContentProvider` (`setNotificationUri` + permiso `READ_PEDIDOS`) y `ConexionWifiReceiver`.
+   - `PizzeriaViewModelFactory` (DIP estricto), programación defensiva (`firstOrNull()`), corrutinas seguras (`CancellationException`) y animaciones `AnimatedVisibility` (Fade In/Out).
 
 ---
 
-## 💎 Arquitectura MVVM, SOLID y KISS
+## 📦 Entregables Incluidos
 
-- **DIP estricto con `PizzeriaViewModelFactory`:** `MainViewModel`, `RegistroViewModel` y `ConsultaViewModel` dependen únicamente de la interfaz `PizzeriaRepository`.
-- **Programación Defensiva y Vistas KISS:** `catalogo.firstOrNull()` en `RegistroPedidoScreen`, cálculo de totales delegado a `MainViewModel.calcularTotalPedido()`, y validaciones en tiempo real (`isError`) en `OutlinedTextField`.
-
----
-
-## ▶️ Cómo Ejecutar
-
-1. Clonar el repositorio:
-   ```bash
-   git clone https://github.com/Abdulksr/Sistema-Pedidos-Mobile.git
-   ```
-2. Abrir en **Android Studio** y esperar **Gradle Sync**.
-3. Ejecutar sobre un **AVD (API 31+)** o dispositivo físico presionando **Run (▶)** y conceder el permiso de notificaciones al iniciar.
+- **Código fuente completo** organizado en 4 módulos Gradle (`:app`, `:ui`, `:data`, `:utils`).
+- **Presentación en video (Kaltura, 5–10 min)** demostrando todo el flujo de la aplicación.
 
 ---
 

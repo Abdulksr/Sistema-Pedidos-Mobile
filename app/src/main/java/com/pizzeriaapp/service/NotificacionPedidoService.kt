@@ -18,6 +18,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * Servicio en segundo plano encargado de lanzar notificaciones reales en Android
+ * cuando un pedido cambia de estado (En camino / Entregado) o se envía una promoción.
+ */
 class NotificacionPedidoService : Service() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -38,10 +42,15 @@ class NotificacionPedidoService : Service() {
 
         crearCanalDeNotificacion()
 
+        // Ejecutamos en background y usamos try-finally para asegurar que el servicio
+        // se cierre con stopSelf() incluso si ocurre algún error
         serviceScope.launch {
-            delay(1000) // Simula envío en segundo plano
-            mostrarNotificacion(idPedido, cliente, estado)
-            stopSelf(startId)
+            try {
+                delay(1000) // Simula envío en segundo plano
+                mostrarNotificacion(idPedido, cliente, estado)
+            } finally {
+                stopSelf(startId)
+            }
         }
         return START_NOT_STICKY
     }

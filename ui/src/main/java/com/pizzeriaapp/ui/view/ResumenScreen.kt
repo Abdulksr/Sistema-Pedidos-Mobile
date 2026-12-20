@@ -24,7 +24,8 @@ fun ResumenScreen(
     estadoWifi: String = "",
     onAbrirPedidosActivity: () -> Unit = {},
     onAbrirRepartidoresActivity: () -> Unit = {},
-    onProbarBroadcastWifi: () -> Unit = {}
+    onProbarBroadcastWifi: () -> Unit = {},
+    onEnviarPromo: () -> Unit = {}
 ) {
     val clientes by mainViewModel.clientes.observeAsState(emptyList())
     val pedidos by mainViewModel.pedidos.observeAsState(emptyList())
@@ -120,6 +121,11 @@ fun ResumenScreen(
         item {
             OutlinedButton(onClick = onProbarBroadcastWifi, modifier = Modifier.fillMaxWidth()) {
                 Text("📶 Sincronizar Wi-Fi (BroadcastReceiver)")
+            }
+        }
+        item {
+            OutlinedButton(onClick = onEnviarPromo, modifier = Modifier.fillMaxWidth()) {
+                Text("🎁 Enviar Notificación de Promoción")
             }
         }
         item {

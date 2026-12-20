@@ -6,7 +6,9 @@ class Pedido(
     val productos: List<Producto>,
     var estado: String = "En preparación",
     val notas: String? = null,
-    var repartidor: Repartidor? = null
+    var repartidor: Repartidor? = null,
+    val tamano: String = "Mediana",
+    val preferencias: String = "Entrega en puerta"
 ) {
     fun calcularSubtotal(): Double {
         return productos.sumOf { it.precio }
@@ -31,16 +33,16 @@ class Pedido(
     operator fun component3(): Double = calcularTotal()
 
     //Sobrecarga del operador (Suma dos pedidos)
-    operator fun plus(otro: Pedido): Pedido{
+    operator fun plus(otro: Pedido): Pedido {
         val productosCombinados = this.productos + otro.productos
-        val notasCombinados = listOfNotNull(this.notas,otro.notas).joinToString(" | ")
+        val notasCombinados = listOfNotNull(this.notas, otro.notas).joinToString(" | ")
         return Pedido(
             idPedido = this.idPedido + 1000,
             cliente = this.cliente,
             productos = productosCombinados,
             estado = this.estado,
-            notas = if(notasCombinados.isNotBlank()) notasCombinados else null,
-            repartidor = this.repartidor?: otro.repartidor
+            notas = if (notasCombinados.isNotBlank()) notasCombinados else null,
+            repartidor = this.repartidor ?: otro.repartidor
         )
     }
 }

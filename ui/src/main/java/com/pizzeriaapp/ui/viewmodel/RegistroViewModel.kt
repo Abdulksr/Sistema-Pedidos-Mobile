@@ -12,11 +12,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * ViewModel encargado del formulario de Nuevo Pedido.
+ * Valida todos los campos antes de registrar y ejecuta el guardado en una corrutina segura.
+ */
 class RegistroViewModel(
     private val repository: PizzeriaRepository
 ) : ViewModel() {
 
     val catalogo: List<Producto> = repository.obtenerCatalogo()
+    val clientes: LiveData<List<Cliente>> = repository.clientes
 
     private val _cargando = MutableLiveData(false)
     val cargando: LiveData<Boolean> = _cargando
@@ -26,7 +31,9 @@ class RegistroViewModel(
 
     private val _mensajeEstado = MutableLiveData("")
     val mensajeEstado: LiveData<String> = _mensajeEstado
-
+    
+    // Valida cliente + producto + cantidad y registra el pedido en el repositorio.
+    // Si falla alguna validación, muestra el mensaje de error sin borrar lo que escribió el usuario.
     fun registrarClienteYPedido(
         nombre: String,
         direccion: String,
@@ -34,6 +41,8 @@ class RegistroViewModel(
         email: String,
         producto: Producto,
         cantidad: Int,
+        tamano: String = "Mediana",
+        preferenciaEntrega: String = "Entrega en puerta",
         onExito: () -> Unit = {}
     ) {
         if (_cargando.value == true) return
@@ -73,7 +82,13 @@ class RegistroViewModel(
                     email = email.trim()
                 )
 
-                val resultado = repository.registrarClienteYPedido(nuevoCliente, producto, cantidad)
+                val resultado = repository.registrarClienteYPedido(
+                    nuevoCliente,
+                    producto,
+                    cantidad,
+                    tamano,
+                    preferenciaEntrega
+                )
                 resultado.onSuccess { pedido ->
                     _mensajeEstado.value =
                         "Pedido #${pedido.idPedido} (${producto.nombre}) registrado para ${nuevoCliente.nombre}."

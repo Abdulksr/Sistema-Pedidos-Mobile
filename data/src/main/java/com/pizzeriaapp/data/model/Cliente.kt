@@ -4,7 +4,8 @@ class Cliente(
     nombre: String,
     contacto: String,
     val direccion: String,
-    val email: String
+    val email: String,
+    val preferencias: String = "Sin preferencias"
 ) : Usuario(nombre, contacto) {
 
 

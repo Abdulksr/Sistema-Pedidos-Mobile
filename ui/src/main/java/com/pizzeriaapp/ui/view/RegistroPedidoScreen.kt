@@ -13,6 +13,7 @@ import com.pizzeriaapp.ui.viewmodel.RegistroViewModel
 @Composable
 fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
     val mensajeEstado by registroViewModel.mensajeEstado.observeAsState("")
+    val clientesExistentes by registroViewModel.clientes.observeAsState(emptyList())
     val catalogo = registroViewModel.catalogo
 
     var nombre by remember { mutableStateOf("") }
@@ -22,6 +23,9 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
     var cantidadTexto by remember { mutableStateOf("1") }
     var productoSeleccionado by remember { mutableStateOf(catalogo.firstOrNull()) }
     var menuProductosAbierto by remember { mutableStateOf(false) }
+    var menuClientesAbierto by remember { mutableStateOf(false) }
+    var tamano by remember { mutableStateOf("Mediana") }
+    var preferenciaEntrega by remember { mutableStateOf("Entrega en puerta") }
 
     LazyColumn(
         modifier = Modifier
@@ -41,6 +45,40 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
+
+                    // Selector para autocompletar con un cliente ya existente
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(
+                            onClick = { menuClientesAbierto = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("👤 Seleccionar cliente existente (${clientesExistentes.size})")
+                        }
+                        DropdownMenu(
+                            expanded = menuClientesAbierto,
+                            onDismissRequest = { menuClientesAbierto = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("➕ Ingresar cliente nuevo (limpiar campos)") },
+                                onClick = {
+                                    nombre = ""; direccion = ""; telefono = ""; email = ""
+                                    menuClientesAbierto = false
+                                }
+                            )
+                            clientesExistentes.forEach { cli ->
+                                DropdownMenuItem(
+                                    text = { Text("${cli.nombre} — ${cli.email}") },
+                                    onClick = {
+                                        nombre = cli.nombre
+                                        direccion = cli.direccion
+                                        telefono = cli.contacto
+                                        email = cli.email
+                                        menuClientesAbierto = false
+                                    }
+                                )
+                            }
+                        }
+                    }
 
                     OutlinedTextField(
                         value = nombre,
@@ -114,6 +152,22 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                         singleLine = true,
                         isError = cantidadError
                     )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("Mediana", "Familiar", "XL").forEach { opcion ->
+                            FilterChip(
+                                selected = tamano == opcion,
+                                onClick = { tamano = opcion },
+                                label = { Text(opcion) }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = preferenciaEntrega,
+                        onValueChange = { preferenciaEntrega = it },
+                        label = { Text("Preferencia de entrega") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
 
 
                     if (mensajeEstado.isNotBlank()) {
@@ -137,6 +191,8 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                                     email = email,
                                     producto = prod,
                                     cantidad = cantidadTexto.toIntOrNull() ?: 0,
+                                    tamano = tamano,
+                                    preferenciaEntrega = preferenciaEntrega,
                                     onExito = {
                                         nombre = ""; direccion = ""; telefono = ""; email =
                                         ""; cantidadTexto = "1"

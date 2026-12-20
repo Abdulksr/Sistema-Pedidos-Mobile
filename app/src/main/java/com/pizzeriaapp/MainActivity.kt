@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pizzeriaapp.data.repository.PizzeriaRepositoryImpl
 import com.pizzeriaapp.receiver.ConexionWifiReceiver
+import com.pizzeriaapp.service.NotificacionPedidoService
 import com.pizzeriaapp.ui.theme.PizzeriaAppTheme
 import com.pizzeriaapp.ui.view.PizzeriaAppScreen
 import com.pizzeriaapp.ui.viewmodel.ConsultaViewModel
@@ -43,6 +44,7 @@ class MainActivity : ComponentActivity() {
             estadoWifi.value = mensaje
         }
 
+
         val factory = PizzeriaViewModelFactory(PizzeriaRepositoryImpl)
 
         setContent {
@@ -67,6 +69,19 @@ class MainActivity : ComponentActivity() {
                         val intentSync = Intent(ConexionWifiReceiver.ACTION_SYNC_PEDIDOS)
                             .setPackage(packageName)
                         sendBroadcast(intentSync)
+                    },
+                    onEnviarPromo = {
+                        val intentPromo = Intent(this, NotificacionPedidoService::class.java).apply {
+                            putExtra(NotificacionPedidoService.EXTRA_PEDIDO_ID, 999)
+                            putExtra(NotificacionPedidoService.EXTRA_CLIENTE, "Cliente VIP")
+                            putExtra(NotificacionPedidoService.EXTRA_ESTADO, "¡20% OFF hoy en Mega Combo Familiar!")
+                        }
+                        startService(intentPromo)
+                        PizzeriaRepositoryImpl.registrarEvento("Notificación de promoción enviada a los clientes.")
+                    },
+                    onCerrarSesion = {
+                        startActivity(Intent(this, LoginActivity::class.java))
+                        finish()
                     }
                 )
             }

@@ -15,10 +15,16 @@ enum class PantallaApp(val titulo: String) {
     RESUMEN("Resumen General"),
     CLIENTES("Gestión de Clientes"),
     PRODUCTOS("Catálogo de Productos"),
-    PEDIDOS("Registro y Pedidos")
+    PEDIDOS("Registro y Pedidos"),
+
+    HISTORIAL("Historial de Eventos")
 }
 
 
+/**
+ * ViewModel principal de la app: controla la navegación entre pantallas,
+ * los estados de carga con corrutinas y las acciones rápidas sobre pedidos.
+ */
 class MainViewModel(
     private val repository: PizzeriaRepository
 ) : ViewModel() {
@@ -26,6 +32,8 @@ class MainViewModel(
     val clientes: LiveData<List<Cliente>> = repository.clientes
     val pedidos: LiveData<List<Pedido>> = repository.pedidos
     val ultimoCliente: LiveData<String> = repository.ultimoCliente
+
+    val historialEventos = repository.historialEventos
 
     private val _pantallaActual = MutableLiveData(PantallaApp.RESUMEN)
     val pantallaActual: LiveData<PantallaApp> = _pantallaActual
@@ -56,6 +64,8 @@ class MainViewModel(
         }
     }
 
+    // Cambia de pantalla mostrando un indicador de carga breve.
+    // Se bloquea si ya estamos cargando y se relanza CancellationException por buena práctica.
     fun navegarA(destino: PantallaApp) {
         if (_pantallaActual.value == destino || _cargando.value == true) return
         viewModelScope.launch {
@@ -75,6 +85,7 @@ class MainViewModel(
 
     fun calcularTotalPedido(pedido: Pedido): Double = pedido.calcularTotal()
 
+    // Avanza el ciclo de vida del pedido: En preparación -> En camino -> Entregado
     fun avanzarEstadoPedido(pedido: Pedido): Pedido? {
         val siguiente = when (pedido.estado) {
             "En preparación" -> "En camino"
