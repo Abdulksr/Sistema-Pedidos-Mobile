@@ -5,17 +5,34 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Observer
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.pizzeriaapp.data.model.Cliente
 import com.pizzeriaapp.ui.viewmodel.ConsultaViewModel
 
 @Composable
 fun ClientesScreen(consultaViewModel: ConsultaViewModel) {
-    val clientes by consultaViewModel.clientes.observeAsState(emptyList())
+    // Usamos referentialEqualityPolicy() porque Cliente.equals() compara solo nombre y correo
+    // para evitar duplicados; así cualquier edición de dirección, teléfono o preferencias
+    // refresca la pantalla al instante.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var clientes by remember {
+        mutableStateOf(
+            consultaViewModel.clientes.value.orEmpty(),
+            policy = referentialEqualityPolicy()
+        )
+    }
+    DisposableEffect(consultaViewModel.clientes, lifecycleOwner) {
+        val observer = Observer<List<Cliente>> { nuevaLista ->
+            clientes = nuevaLista
+        }
+        consultaViewModel.clientes.observe(lifecycleOwner, observer)
+        onDispose { consultaViewModel.clientes.removeObserver(observer) }
+    }
     var busqueda by remember { mutableStateOf("") }
     var mensaje by remember { mutableStateOf("") }
 
@@ -70,7 +87,10 @@ fun ClientesScreen(consultaViewModel: ConsultaViewModel) {
                 )
             }
         }
-        items(listaFiltrada) { cliente ->
+        items(
+            items = listaFiltrada,
+            key = { "${it.email}_${it.nombre}_${it.contacto}_${it.direccion}_${it.preferencias}" }
+        ) { cliente ->
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.padding(12.dp), verticalArrangement =
