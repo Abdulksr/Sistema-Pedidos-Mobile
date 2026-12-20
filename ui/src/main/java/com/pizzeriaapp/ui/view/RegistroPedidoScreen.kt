@@ -30,13 +30,14 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .imePadding(),
+        contentPadding = PaddingValues(16.dp)
     ) {
         item {
-            Card(modifier = Modifier.fillParentMaxSize()) {
+            Card(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -178,7 +179,7 @@ fun RegistroPedidoScreen(registroViewModel: RegistroViewModel) {
                         )
                     }
 
-                    Spacer(modifier = Modifier.weight(1f))
+                    Spacer(modifier = Modifier.height(4.dp))
 
                     Button(
                         enabled = productoSeleccionado != null,
